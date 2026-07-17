@@ -23,6 +23,12 @@ export interface AnalysisInput {
   /** Mortgage terms. Required when purchaseType === 'mortgage'. */
   mortgage?: MortgageTerms;
   /**
+   * Buyer context that determines the regulatory LTV cap and, for a
+   * mortgage, the applicable minimum down payment. Optional for cash
+   * purchases (where only property status affects nothing financed).
+   */
+  buyerProfile?: import('./ltv').BuyerProfile;
+  /**
    * V2 extension point: one-time acquisition costs (DLD fee, agency,
    * trustee) in fils. Included in the equity basis when present.
    * Always 0 in V1.

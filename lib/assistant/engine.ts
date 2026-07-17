@@ -135,6 +135,45 @@ const INTENTS: Intent[] = [
     },
   },
   {
+    id: 'down-payment',
+    match: [['down payment', 'deposit', 'ltv', 'loan to value', 'how much down', 'minimum down']],
+    priority: 7,
+    respond: (ctx) => {
+      let text =
+        `The minimum down payment in the UAE isn't one number — it's set by the Central Bank's LTV caps. ` +
+        `For a resident expat: 20% on a first home up to AED 5M (30% above that), and 40% on an investment or second property. ` +
+        `UAE nationals get 15% / 25% / 35% respectively. Off-plan is 50% for everyone, and non-residents typically 40%+. ` +
+        `Since February 2025, the 4% DLD fee and 2% agency commission must also be paid in cash — banks no longer finance them.`;
+      if (ctx && ctx.result.financing && ctx.result.input.mortgage) {
+        text += ` Your analysis uses ${formatAed(ctx.result.input.mortgage.downPayment)} down — a ${formatPct(100 - ctx.result.financing.ltvPct, 0)} down payment at ${formatPct(ctx.result.financing.ltvPct, 0)} LTV.`;
+      }
+      return {
+        text,
+        followUps: ctx
+          ? ['What\u2019s my total cash to close?', 'Is leverage helping me here?', 'Explain my results']
+          : FOLLOW_UPS_BASE,
+      };
+    },
+  },
+  {
+    id: 'cash-to-close',
+    match: [['cash to close', 'total cash', 'upfront cost', 'closing cost', 'transaction cost', 'dld', 'fees']],
+    priority: 7,
+    respond: (ctx) => {
+      let text =
+        `Beyond the down payment, a Dubai purchase carries one-time cash costs the bank won't finance: ` +
+        `the DLD transfer fee (4% of price), agency commission (2% + VAT), mortgage registration (0.25% of the loan + admin), ` +
+        `plus valuation, trustee, and title-deed fees. These are all paid upfront in cash.`;
+      if (ctx) {
+        text += ` Your dashboard's "Upfront cash to close" card totals these against your down payment and shows the effective cash-on-cash return once every cost is counted.`;
+      }
+      return {
+        text,
+        followUps: ctx ? ['Explain my results', 'What is ROE?'] : FOLLOW_UPS_BASE,
+      };
+    },
+  },
+  {
     id: 'leverage',
     match: [['leverage', 'mortgage', 'loan', 'financing', 'debt', 'emi', 'payment']],
     priority: 4,

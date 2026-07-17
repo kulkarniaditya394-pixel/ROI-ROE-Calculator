@@ -20,6 +20,7 @@ const mortgageInput: AnalysisInput = {
   annualExpenses: AED(30_000),
   purchaseType: 'mortgage',
   mortgage: { downPayment: AED(500_000), annualRatePct: 4.25, tenureYears: 25 },
+  buyerProfile: { residency: 'expat', purpose: 'investment', offPlan: false },
 };
 
 describe('url-state codec', () => {
@@ -52,14 +53,21 @@ describe('url-state codec', () => {
   });
 
   it('rejects values that fail domain validation (tampered URLs)', () => {
-    // Down payment below the UAE 20% floor.
+    // Down payment ≥ price is impossible for a mortgage → hard error → null.
     const p = new URLSearchParams(encodeAnalysisInput(mortgageInput));
-    p.set('dp', '100000');
+    p.set('dp', '2000000');
     expect(decodeAnalysisInput(p)).toBeNull();
 
     // Unknown community.
     const q = new URLSearchParams(encodeAnalysisInput(cashInput));
     q.set('loc', 'narnia');
     expect(decodeAnalysisInput(q)).toBeNull();
+  });
+
+  it('accepts a below-minimum down payment (guidance, not a gate)', () => {
+    // 100k on a 2M investment is below the 40% min but still a valid model.
+    const p = new URLSearchParams(encodeAnalysisInput(mortgageInput));
+    p.set('dp', '100000');
+    expect(decodeAnalysisInput(p)).not.toBeNull();
   });
 });

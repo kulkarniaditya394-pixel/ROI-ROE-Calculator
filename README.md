@@ -48,6 +48,32 @@ ROE **includes debt servicing** — deliberately stricter than the common calcul
 of `NOI ÷ down payment`, which overstates leveraged returns. Verified against textbook
 amortization references in `lib/calculations.test.ts`.
 
+### Down payment & LTV (UAE Central Bank, current)
+
+The minimum down payment is **not a fixed number** — it's the regulatory LTV
+matrix in `lib/ltv.ts`, resolved live from buyer profile + price + property status:
+
+| Buyer | First home ≤ 5M | First home > 5M | Investment / 2nd | Off-plan |
+|---|---|---|---|---|
+| Resident expat | 20% | 30% | 40% | 50% |
+| UAE national | 15% | 25% | 35% | 50% |
+| Non-resident | ~40% (bank policy) | ~40% | ~40% | — |
+
+The analyzer never hard-gates the down payment: the user enters any amount, and
+the tool shows the applicable minimum as **guidance**, warning (not blocking) when
+an entry falls below it. Buyer profile (residency · purpose · off-plan) is captured
+inline on the down-payment step and encoded in the results URL.
+
+### Transaction costs (cash to close)
+
+Since **1 February 2025** the DLD transfer fee (4%) and agency commission (2% + VAT)
+must be paid by the buyer in cash — banks may no longer finance them. The results
+page surfaces a full "Upfront cash to close" breakdown (down payment + DLD + agency
++ mortgage registration 0.25% + valuation + trustee + title deed) and an effective
+cash-on-cash return measured against all cash committed. These costs are shown
+separately and are **not** deducted from headline ROI/ROE (which follow market
+convention: ROI on price, ROE on down payment).
+
 ### Investment Score (0–100)
 
 Weighted composite, normalized against Dubai residential anchors:

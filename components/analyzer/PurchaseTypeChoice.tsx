@@ -55,10 +55,10 @@ export function PurchaseTypeChoice({
             className={`group relative overflow-hidden rounded-card border p-6 text-left transition-all duration-200 ease-premium ${
               selected
                 ? 'border-azure-400 bg-azure-500/10 shadow-glow'
-                : 'border-ink-700 bg-ink-850 hover:border-ink-600 hover:bg-ink-800'
+                : 'border-ink-700/60 bg-surface-card hover:border-azure-500/30 hover:shadow-glow-soft'
             }`}
           >
-            <span className="pointer-events-none absolute inset-0 bg-card-sheen opacity-60" aria-hidden="true" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden="true" />
             <span className="relative block text-title font-semibold text-ink-100">{opt.title}</span>
             <span className="relative mt-2 block text-small leading-relaxed text-ink-300">
               {opt.detail}

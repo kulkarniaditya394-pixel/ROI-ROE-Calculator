@@ -126,7 +126,7 @@ export function CalcBreakdown({
       <Section title="Assumptions" value="">
         <ul className="list-inside space-y-2 text-small leading-relaxed text-ink-300">
           <li>· Rental income and expenses are constant over the year, with no vacancy periods.</li>
-          <li>· One-time purchase costs (DLD registration, agency, trustee fees) are excluded.</li>
+          <li>· One-time transaction costs (DLD 4%, agency, mortgage registration) are shown separately as cash-to-close, and are not deducted from ROI or ROE, which are measured against price and down payment respectively.</li>
           <li>· Mortgage payments follow standard amortization at a fixed rate for the full tenure.</li>
           <li>· Capital appreciation, rent growth, and tax considerations are out of scope.</li>
           <li>· All figures are in AED, calculated to the fils and rounded only for display.</li>

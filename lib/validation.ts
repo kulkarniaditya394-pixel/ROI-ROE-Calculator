@@ -1,6 +1,7 @@
 import type { AnalysisInput, ValidationIssue } from './types';
 import { aedToFils } from './money';
 import { getLocationById } from './data/dubai-locations';
+import { getLtvRule, DEFAULT_BUYER_PROFILE, type BuyerProfile } from './ltv';
 
 /**
  * Validation layer for analyzer inputs.
@@ -8,22 +9,19 @@ import { getLocationById } from './data/dubai-locations';
  * Two severities:
  *   error   — blocks progression; the value is impossible or unusable.
  *   warning — allows progression; the value is legal but unusual, and
- *             the user should confirm it (e.g. yield above 15%).
+ *             the user should confirm it.
  *
- * Bounds (AED):
- *   Property price   100,000 – 500,000,000
- *   Annual rent      1 – propertyPrice (a year's rent exceeding the
- *                    price is not a plausible input)
- *   Annual expenses  0 – annualRent × 2 (hard sanity ceiling; ≥ rent warns)
- *   Down payment     ≥ 20% of price (UAE Central Bank minimum for expat
- *                    residential < AED 5M; kept as the V1 floor) and < price
- *   Interest rate    0.1% – 15%
- *   Tenure           1 – 25 years (UAE maximum residential tenure)
+ * Down-payment philosophy: the minimum down payment in the UAE is not a
+ * single number — it depends on residency, purpose, value band, and
+ * whether the property is off-plan (see lib/ltv.ts). So we do NOT hard-
+ * gate at any fixed ratio. The user enters whatever they intend; we block
+ * only values that make no financial sense (≤ 0, or ≥ price), and we warn
+ * when the entry falls below the regulatory minimum for their profile so
+ * they know a bank is unlikely to approve that LTV.
  */
 
 export const LIMITS = {
   price: { min: aedToFils(100_000), max: aedToFils(500_000_000) },
-  minDownPaymentRatio: 0.2,
   rate: { min: 0.1, max: 15 },
   tenureYears: { min: 1, max: 25 },
   warnGrossYieldPct: 15,
@@ -95,6 +93,7 @@ export function validateExpenses(
 export function validateDownPayment(
   downPaymentFils: number,
   priceFils: number,
+  profile: BuyerProfile = DEFAULT_BUYER_PROFILE,
 ): ValidationIssue[] {
   if (!isPositiveInt(downPaymentFils)) {
     return [err('downPayment', 'Enter the down payment in AED.')];
@@ -107,14 +106,18 @@ export function validateDownPayment(
       ),
     ];
   }
-  const minDown = Math.ceil(priceFils * LIMITS.minDownPaymentRatio);
-  if (downPaymentFils < minDown) {
-    return [
-      err(
-        'downPayment',
-        'UAE lenders require a minimum 20% down payment on residential property.',
-      ),
-    ];
+  // Guidance, not a gate: warn when below the profile's regulatory minimum.
+  if (priceFils > 0) {
+    const rule = getLtvRule(priceFils, profile);
+    if (downPaymentFils < rule.minDownFils) {
+      const pct = Math.round((downPaymentFils / priceFils) * 100);
+      return [
+        warn(
+          'downPayment',
+          `${pct}% is below the ${rule.minDownPct}% minimum a UAE bank typically requires for this profile (${rule.label}). You can proceed to model it, but financing at this LTV may not be approved.`,
+        ),
+      ];
+    }
   }
   return [];
 }
@@ -172,7 +175,7 @@ export function validateAnalysisInput(input: AnalysisInput): ValidationIssue[] {
       issues.push(err('mortgage', 'Mortgage details are required for a mortgage purchase.'));
     } else {
       issues.push(
-        ...validateDownPayment(input.mortgage.downPayment, input.propertyPrice),
+        ...validateDownPayment(input.mortgage.downPayment, input.propertyPrice, input.buyerProfile),
         ...validateRate(input.mortgage.annualRatePct),
         ...validateTenure(input.mortgage.tenureYears),
       );

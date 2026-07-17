@@ -47,11 +47,17 @@ describe('validation — field rules', () => {
     expect(hasErrors(validateExpenses(-1, AED(70_000)))).toBe(true);
   });
 
-  it('enforces the UAE 20% minimum down payment and < price', () => {
+  it('treats down payment as free entry: warns below the profile minimum, blocks only ≤0 or ≥ price', () => {
     const price = AED(2_000_000);
-    expect(hasErrors(validateDownPayment(AED(399_999), price))).toBe(true);
-    expect(hasErrors(validateDownPayment(AED(400_000), price))).toBe(false);
+    // Default profile is resident-expat investment → 40% minimum (AED 800k).
+    const below = validateDownPayment(AED(400_000), price);
+    expect(hasErrors(below)).toBe(false); // does not block
+    expect(below[0]?.severity).toBe('warning'); // but flags it
+    // At or above the applicable minimum → clean.
+    expect(validateDownPayment(AED(800_000), price)).toEqual([]);
+    // Impossible values still block.
     expect(hasErrors(validateDownPayment(price, price))).toBe(true);
+    expect(hasErrors(validateDownPayment(0, price))).toBe(true);
   });
 
   it('bounds rate (0.1–15%) and tenure (1–25 whole years)', () => {

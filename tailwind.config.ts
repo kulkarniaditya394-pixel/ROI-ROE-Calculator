@@ -40,6 +40,7 @@ const config: Config = {
           500: '#2563EB', // royal blue — primary actions
           400: '#3B82F6', // hover / links
           300: '#7AB3FF', // accents on dark
+          200: '#A9CDFF', // brightest accent text / emphasis
           cyan: '#22D3EE', // gradient terminus only, never solo
         },
         verdict: {
@@ -72,13 +73,19 @@ const config: Config = {
       boxShadow: {
         // Soft, layered shadows — dark UI shadows are mostly about
         // separation from the base, so they're wide and low-opacity.
-        card: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 8px 32px -12px rgba(0,0,0,0.55)',
-        float: '0 1px 0 0 rgba(255,255,255,0.05) inset, 0 16px 48px -16px rgba(0,0,0,0.65)',
-        glow: '0 0 0 1px rgba(37,99,235,0.35), 0 8px 40px -8px rgba(37,99,235,0.35)',
+        card: '0 1px 0 0 rgba(255,255,255,0.05) inset, 0 12px 40px -16px rgba(0,0,0,0.7)',
+        float: '0 1px 0 0 rgba(255,255,255,0.06) inset, 0 24px 64px -20px rgba(0,0,0,0.75)',
+        glow: '0 0 0 1px rgba(37,99,235,0.35), 0 12px 48px -8px rgba(37,99,235,0.4)',
+        'glow-soft': '0 0 0 1px rgba(37,99,235,0.22), 0 16px 50px -18px rgba(37,99,235,0.28)',
       },
       backgroundImage: {
         'accent-gradient': 'linear-gradient(135deg, #2563EB 0%, #22D3EE 100%)',
-        'card-sheen': 'linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 40%)',
+        'accent-radial': 'radial-gradient(120% 120% at 0% 0%, #3B82F6 0%, #2563EB 45%, #1D4ED8 100%)',
+        'card-sheen': 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 42%)',
+        'surface-card':
+          'linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 42%), linear-gradient(180deg, #12161F 0%, #0F131B 100%)',
+        'grid-faint':
+          'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
       },
       transitionTimingFunction: {
         // Expensive-feeling ease: fast start, long settle.

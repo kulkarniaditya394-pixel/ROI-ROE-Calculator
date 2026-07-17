@@ -7,6 +7,7 @@ import {
   AnalyzerProvider,
   buildAnalysisInput,
   filsOf,
+  profileOf,
   stateFromInput,
   stepsFor,
   useAnalyzer,
@@ -14,12 +15,14 @@ import {
   type StepId,
 } from '@/context/AnalyzerContext';
 import { decodeAnalysisInput, encodeAnalysisInput } from '@/lib/url-state';
+import { getLtvRule } from '@/lib/ltv';
 import { formatAed, formatPct } from '@/lib/format';
 import { StepShell } from './StepShell';
 import { CurrencyField, PercentField, QuickValues, YearsField } from './fields';
 import { LocationSelect } from './LocationSelect';
 import { PurchaseTypeChoice } from './PurchaseTypeChoice';
 import { AnalysisStaging } from './AnalysisStaging';
+import { BuyerProfileControls, DownPaymentGuidance } from './BuyerProfileControls';
 
 export function AnalyzerFlow() {
   const params = useSearchParams();
@@ -215,37 +218,48 @@ function StepRenderer({ step }: { step: StepId }) {
 
     case 'downPayment': {
       const pct = priceFils > 0 && !Number.isNaN(downFils) ? (downFils / priceFils) * 100 : null;
+      const rule = priceFils > 0 ? getLtvRule(priceFils, profileOf(state)) : null;
+      const chipPcts = rule
+        ? Array.from(new Set([rule.minDownPct, rule.minDownPct + 5, rule.minDownPct + 10, 50]))
+            .filter((p) => p < 100)
+            .slice(0, 4)
+        : [20, 25, 30, 40];
       return (
         <StepShell
           {...shell}
           question="What is the down payment?"
-          description="UAE lenders require at least 20% on residential property."
+          description="The minimum depends on who's buying and what — tell us below and we'll show it. You can enter any amount."
         >
-          <CurrencyField
-            id="downPayment"
-            label="Down payment in AED"
-            value={state.downPayment}
-            onChange={set('downPayment')}
-            placeholder="375,000"
-            helper={
-              pct !== null && downFils > 0 && downFils < priceFils ? (
-                <span className="tabular">
-                  <span className="text-ink-200">{formatPct(pct, 1)}</span> of price · Loan amount{' '}
-                  <span className="text-ink-200">{formatAed(priceFils - downFils)}</span>
-                </span>
-              ) : undefined
-            }
-          />
+          <BuyerProfileControls />
+          <div className="mt-6">
+            <CurrencyField
+              id="downPayment"
+              label="Down payment in AED"
+              value={state.downPayment}
+              onChange={set('downPayment')}
+              placeholder="400,000"
+              helper={
+                pct !== null && downFils > 0 && downFils < priceFils ? (
+                  <span className="tabular">
+                    <span className="text-ink-200">{formatPct(pct, 1)}</span> of price · Loan amount{' '}
+                    <span className="text-ink-200">{formatAed(priceFils - downFils)}</span> ·{' '}
+                    <span className="text-ink-200">{formatPct(100 - pct, 0)}</span> LTV
+                  </span>
+                ) : undefined
+              }
+            />
+          </div>
           {priceFils > 0 ? (
             <QuickValues
               current={state.downPayment}
-              options={[20, 25, 30, 40].map((p) => ({
+              options={chipPcts.map((p) => ({
                 label: `${p}%`,
                 value: new Intl.NumberFormat('en-AE', { maximumFractionDigits: 0 }).format((priceFils / 100) * (p / 100)),
               }))}
               onSelect={set('downPayment')}
             />
           ) : null}
+          <DownPaymentGuidance priceFils={priceFils} />
         </StepShell>
       );
     }

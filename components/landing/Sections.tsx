@@ -66,11 +66,11 @@ export function Features() {
               <motion.article
                 key={f.title}
                 {...revealProps(i % 3)}
-                className={`group relative overflow-hidden rounded-card border border-ink-700/70 bg-ink-850 p-6 shadow-card transition-colors duration-300 ease-premium hover:border-ink-600 ${
+                className={`group relative overflow-hidden rounded-card border border-ink-700/60 bg-surface-card p-6 shadow-card transition-all duration-300 ease-premium hover:border-azure-500/30 hover:shadow-glow-soft ${
                   isClosingStrip ? 'sm:col-span-2 lg:col-span-3 sm:flex sm:items-center sm:gap-5' : ''
                 }`}
               >
-                <span className="pointer-events-none absolute inset-0 bg-card-sheen" aria-hidden="true" />
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden="true" />
                 <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-azure-500/25 bg-azure-500/10 text-azure-300">
                   <f.icon />
                 </span>
@@ -157,7 +157,7 @@ export function Methodology() {
             ].map(([label, weight]) => (
               <div
                 key={label as string}
-                className="rounded-card border border-ink-700/70 bg-ink-850 p-5 text-center shadow-card"
+                className="relative overflow-hidden rounded-card border border-ink-700/60 bg-surface-card p-5 text-center shadow-card"
               >
                 <dd className="font-mono text-metric tabular font-medium text-azure-300">
                   {Math.round((weight as number) * 100)}

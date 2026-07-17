@@ -25,9 +25,9 @@ export function Card({
   return (
     <motion.div
       {...revealProps(index)}
-      className={`relative overflow-hidden rounded-card border border-ink-700/70 bg-ink-850 p-6 shadow-card ${className}`}
+      className={`relative overflow-hidden rounded-card border border-ink-700/60 bg-surface-card p-6 shadow-card ${className}`}
     >
-      <span className="pointer-events-none absolute inset-0 bg-card-sheen" aria-hidden="true" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden="true" />
       <div className="relative">{children}</div>
     </motion.div>
   );
@@ -50,16 +50,25 @@ export function RoiMetricCard({
   const value = useCountUp(pct, 1100, 200 + index * 120);
   const negative = pct < 0;
   return (
-    <Card index={index} className={emphasize ? 'border-azure-500/40 shadow-glow' : ''}>
-      <p className="font-mono text-caption uppercase tracking-widest text-ink-400">{label}</p>
+    <Card
+      index={index}
+      className={emphasize ? 'border-azure-500/40 shadow-glow-soft' : ''}
+    >
+      {emphasize ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,rgba(37,99,235,0.12),transparent_60%)]"
+        />
+      ) : null}
+      <p className="relative font-mono text-caption uppercase tracking-widest text-ink-400">{label}</p>
       <p
-        className={`mt-3 font-mono text-metric tabular font-medium ${
-          negative ? 'text-verdict-review' : 'text-ink-50'
+        className={`relative mt-3 font-mono text-metric tabular font-medium ${
+          negative ? 'text-verdict-review' : emphasize ? 'text-azure-200' : 'text-ink-50'
         }`}
       >
         {formatPct(value, Math.abs(pct) >= 100 ? 1 : 2)}
       </p>
-      <p className="mt-3 text-small leading-relaxed text-ink-400">{detail}</p>
+      <p className="relative mt-3 text-small leading-relaxed text-ink-400">{detail}</p>
     </Card>
   );
 }

@@ -15,6 +15,31 @@
 
   body {
     @apply bg-ink-950 text-ink-200 font-sans text-body;
+    position: relative;
+    min-height: 100dvh;
+  }
+
+  /*
+   * Ambient field. A fixed, non-interactive layer beneath all content:
+   * a fine grid for structure, two soft radial washes for depth, and a
+   * mask that fades it toward the lower page. This is what turns a flat
+   * black page into a designed space -- subtle enough never to compete
+   * with content.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      radial-gradient(60% 50% at 78% 6%, rgba(37, 99, 235, 0.16) 0%, transparent 60%),
+      radial-gradient(55% 45% at 6% 94%, rgba(34, 211, 238, 0.07) 0%, transparent 55%);
+    background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+    -webkit-mask-image: radial-gradient(135% 100% at 50% 0%, #000 52%, transparent 100%);
+    mask-image: radial-gradient(135% 100% at 50% 0%, #000 52%, transparent 100%);
   }
 
   ::selection {
@@ -73,9 +98,27 @@
 @layer components {
   /* Glass surface used by floating panels (assistant, modals). */
   .glass {
-    background: rgba(16, 20, 28, 0.72);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, rgba(22, 27, 38, 0.82) 0%, rgba(14, 18, 26, 0.82) 100%);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /*
+   * Elevated card surface: a faint top-lit gradient over a subtle
+   * vertical shade, plus a light-catching hairline at the top edge.
+   * Gives cards material presence instead of flat rectangles.
+   */
+  .surface {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(180deg, #12161F 0%, #0F131B 100%);
+    border: 1px solid rgba(35, 42, 56, 0.7);
+  }
+
+  /* A gradient hairline for quiet section separation. */
+  .rule-gradient {
+    height: 1px;
+    background: linear-gradient(to right, transparent, theme('colors.ink.700'), transparent);
   }
 }

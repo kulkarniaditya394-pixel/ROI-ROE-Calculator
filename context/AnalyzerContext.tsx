@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, useReducer, type ReactNode } from '
 import type { AnalysisInput, PurchaseType, ValidationIssue } from '@/lib/types';
 import { aedToFils, filsToAed } from '@/lib/money';
 import { parseAedInput } from '@/lib/format';
+import { DEFAULT_BUYER_PROFILE, type BuyerProfile, type PropertyPurpose, type Residency } from '@/lib/ltv';
 import {
   validateDownPayment,
   validateExpenses,
@@ -46,6 +47,10 @@ export interface AnalyzerState {
   downPayment: string;
   rate: string;
   tenure: string;
+  /** Buyer context driving the applicable LTV / minimum down payment. */
+  residency: Residency;
+  purpose: PropertyPurpose;
+  offPlan: boolean;
   stepIndex: number;
   /** +1 forward, −1 back — drives the slide transition direction. */
   direction: 1 | -1;
@@ -57,6 +62,7 @@ export type FieldId = Exclude<StepId, never>;
 type Action =
   | { type: 'SET_FIELD'; field: FieldId; value: string }
   | { type: 'SELECT_AND_NEXT'; field: FieldId; value: string; totalSteps: number }
+  | { type: 'SET_PROFILE'; patch: Partial<Pick<AnalyzerState, 'residency' | 'purpose' | 'offPlan'>> }
   | { type: 'NEXT'; totalSteps: number }
   | { type: 'BACK' }
   | { type: 'RESTART' };
@@ -70,6 +76,9 @@ const INITIAL: AnalyzerState = {
   downPayment: '',
   rate: '',
   tenure: '',
+  residency: DEFAULT_BUYER_PROFILE.residency,
+  purpose: DEFAULT_BUYER_PROFILE.purpose,
+  offPlan: DEFAULT_BUYER_PROFILE.offPlan,
   stepIndex: 0,
   direction: 1,
   status: 'editing',
@@ -83,6 +92,8 @@ function reducer(state: AnalyzerState, action: Action): AnalyzerState {
       const next = { ...state, ...fieldPatch(action.field, action.value) };
       return advance(next, action.totalSteps);
     }
+    case 'SET_PROFILE':
+      return { ...state, ...action.patch };
     case 'NEXT':
       return advance(state, action.totalSteps);
     case 'BACK':
@@ -154,7 +165,7 @@ export function validateStep(step: StepId, state: AnalyzerState): ValidationIssu
         ? []
         : [{ field: 'purchaseType', severity: 'error', message: 'Choose how the property is being purchased.' }];
     case 'downPayment':
-      return validateDownPayment(filsOf(state.downPayment), filsOf(state.price));
+      return validateDownPayment(filsOf(state.downPayment), filsOf(state.price), profileOf(state));
     case 'rate': {
       const v = Number(state.rate);
       return validateRate(state.rate.trim() === '' ? NaN : v);
@@ -164,6 +175,11 @@ export function validateStep(step: StepId, state: AnalyzerState): ValidationIssu
       return validateTenure(state.tenure.trim() === '' ? NaN : v);
     }
   }
+}
+
+/** The buyer profile embedded in the analyzer state. */
+export function profileOf(state: AnalyzerState): BuyerProfile {
+  return { residency: state.residency, purpose: state.purpose, offPlan: state.offPlan };
 }
 
 /** Assembles the validated engine input. Null until the state is complete. */
@@ -189,6 +205,7 @@ export function buildAnalysisInput(state: AnalyzerState): AnalysisInput | null {
       return null;
     }
     input.mortgage = { downPayment, annualRatePct: rate, tenureYears: tenure };
+    input.buyerProfile = profileOf(state);
   }
   return input;
 }
@@ -207,6 +224,9 @@ export function stateFromInput(input: AnalysisInput): AnalyzerState {
     downPayment: input.mortgage ? grouped(input.mortgage.downPayment) : '',
     rate: input.mortgage ? String(input.mortgage.annualRatePct) : '',
     tenure: input.mortgage ? String(input.mortgage.tenureYears) : '',
+    residency: input.buyerProfile?.residency ?? DEFAULT_BUYER_PROFILE.residency,
+    purpose: input.buyerProfile?.purpose ?? DEFAULT_BUYER_PROFILE.purpose,
+    offPlan: input.buyerProfile?.offPlan ?? DEFAULT_BUYER_PROFILE.offPlan,
   };
 }
 

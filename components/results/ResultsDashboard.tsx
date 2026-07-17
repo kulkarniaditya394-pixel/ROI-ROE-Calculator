@@ -14,6 +14,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { ScoreGauge, VerdictBadge } from './ScoreGauge';
 import { Card, CountUpAed, RoiMetricCard, SummaryRow, revealProps } from './MetricCard';
 import { CashFlowChart } from './CashFlowChart';
+import { CashToClose } from './CashToClose';
 import { CalcBreakdown } from './CalcBreakdown';
 import { LeadForm } from './LeadForm';
 import { Assistant } from '@/components/assistant/Assistant';
@@ -144,6 +145,11 @@ export function ResultsDashboard() {
         <Card index={1} className="lg:col-span-2">
           <CashFlowChart result={result} />
         </Card>
+      </div>
+
+      {/* ── Upfront cash to close ─────────────────────────────────────── */}
+      <div className="mt-5">
+        <CashToClose result={result} />
       </div>
 
       {/* ── Calculation transparency ──────────────────────────────────── */}

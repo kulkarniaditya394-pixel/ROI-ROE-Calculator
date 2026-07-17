@@ -25,6 +25,11 @@ export function encodeAnalysisInput(input: AnalysisInput): string {
     p.set('dp', String(filsToAed(input.mortgage.downPayment)));
     p.set('rate', String(input.mortgage.annualRatePct));
     p.set('yrs', String(input.mortgage.tenureYears));
+    if (input.buyerProfile) {
+      p.set('res', input.buyerProfile.residency);
+      p.set('use', input.buyerProfile.purpose);
+      if (input.buyerProfile.offPlan) p.set('op', '1');
+    }
   }
   return p.toString();
 }
@@ -56,6 +61,13 @@ export function decodeAnalysisInput(params: URLSearchParams): AnalysisInput | nu
       downPayment: aedToFils(dp),
       annualRatePct: rate,
       tenureYears: yrs,
+    };
+    const res = params.get('res');
+    const use = params.get('use');
+    input.buyerProfile = {
+      residency: res === 'national' || res === 'nonResident' ? res : 'expat',
+      purpose: use === 'firstHome' ? 'firstHome' : 'investment',
+      offPlan: params.get('op') === '1',
     };
   }
 

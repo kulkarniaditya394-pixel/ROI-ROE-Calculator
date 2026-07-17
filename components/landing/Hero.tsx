@@ -29,21 +29,24 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden pt-16">
-      {/* Ambient field: two soft radial glows anchoring the accent ramp. */}
+      {/* Ambient field: layered radial glows anchoring the accent ramp,
+          over a soft conic sweep for depth behind the preview. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[34rem] w-[52rem] -translate-x-1/2 rounded-full bg-azure-500/[0.09] blur-[120px]" />
-        <div className="absolute right-[-10%] top-1/3 h-96 w-96 rounded-full bg-azure-cyan/[0.05] blur-[100px]" />
+        <div className="absolute -top-48 left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 rounded-full bg-azure-500/[0.10] blur-[130px]" />
+        <div className="absolute right-[-8%] top-1/4 h-[28rem] w-[28rem] rounded-full bg-azure-cyan/[0.06] blur-[110px]" />
+        <div className="absolute left-[-10%] top-1/2 h-80 w-80 rounded-full bg-azure-600/[0.05] blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto grid max-w-wrap items-center gap-16 px-6 pb-section pt-20 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:pt-28">
+      <div className="relative mx-auto grid max-w-wrap items-center gap-14 px-6 pb-section pt-16 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-24">
         <div>
           <motion.p
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="font-mono text-caption uppercase tracking-widest text-azure-300"
+            className="inline-flex items-center gap-2 rounded-full border border-ink-700/70 bg-ink-900/50 px-3 py-1 font-mono text-caption uppercase tracking-widest text-azure-200"
           >
-            AI powered real estate investment intelligence
+            <span className="h-1.5 w-1.5 rounded-full bg-azure-400 shadow-[0_0_8px_2px_rgba(59,130,246,0.6)]" />
+            AI powered investment intelligence
           </motion.p>
           <motion.h1
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
@@ -98,7 +101,9 @@ export function Hero() {
           aria-label="Sample analysis preview: a financed AED 1.85 million apartment in Dubai Hills Estate"
           className="relative mx-auto w-full max-w-md"
         >
+          <div aria-hidden="true" className="absolute -inset-4 rounded-[1.6rem] bg-azure-500/[0.07] blur-2xl" />
           <div className="glass relative rounded-card p-7 shadow-float">
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-px rounded-t-card bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-caption uppercase tracking-widest text-ink-500">
@@ -125,7 +130,7 @@ export function Hero() {
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="glass absolute -bottom-5 -left-3 rounded-xl px-4 py-3 shadow-float sm:-left-8"
+            className="glass absolute -bottom-7 -left-4 rounded-xl px-4 py-3 shadow-float sm:-left-10"
           >
             <p className="text-caption normal-case tracking-normal text-ink-400">
               ROE includes debt servicing
