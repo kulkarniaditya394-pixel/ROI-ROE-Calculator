@@ -106,7 +106,7 @@ function FlowFrame({
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <main className="mx-auto flex w-full max-w-wrap flex-1 items-center px-6 py-24 sm:px-10">
+      <main className="mx-auto flex w-full max-w-wrap flex-1 items-start px-6 pb-20 pt-28 sm:items-center sm:px-10 sm:py-24">
         {children}
       </main>
     </div>

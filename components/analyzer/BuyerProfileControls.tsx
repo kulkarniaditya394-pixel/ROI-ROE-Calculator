@@ -81,19 +81,20 @@ export function BuyerProfileControls() {
           { value: 'firstHome', label: PURPOSE_LABELS.firstHome },
         ]}
       />
-      <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2">
+      <label className="flex cursor-pointer items-center gap-3 sm:col-span-2">
         <button
           type="button"
           role="switch"
           aria-checked={state.offPlan}
+          aria-label="Off-plan property"
           onClick={() => dispatch({ type: 'SET_PROFILE', patch: { offPlan: !state.offPlan } })}
-          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ease-premium ${
-            state.offPlan ? 'bg-azure-500' : 'bg-ink-700'
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full ring-1 ring-inset transition-colors duration-200 ease-premium ${
+            state.offPlan ? 'bg-azure-500 ring-azure-400/40' : 'bg-ink-700 ring-white/10'
           }`}
         >
           <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-ink-50 transition-transform duration-200 ease-premium ${
-              state.offPlan ? 'translate-x-4' : 'translate-x-0.5'
+            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-ink-50 shadow-sm transition-transform duration-200 ease-premium ${
+              state.offPlan ? 'translate-x-6' : 'translate-x-1'
             }`}
           />
         </button>

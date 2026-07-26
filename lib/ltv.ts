@@ -144,8 +144,8 @@ export const TXN_COST_RATES = {
   /** Mortgage registration: 0.25% of the loan + AED 290 admin. */
   mortgageRegPct: 0.25,
   mortgageRegFixed: aedToFils(290),
-  /** Registration trustee office fee (typical). */
-  trusteeFixed: aedToFils(4_000),
+  /** Registration trustee office fee: AED 4,000 + 5% VAT (properties ≥ 500K). */
+  trusteeFixed: aedToFils(4_200),
   /** Bank valuation fee (typical). */
   valuationFixed: aedToFils(3_150),
   /** Title deed issuance. */

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function AnalyzePage() {
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-20">
+      <header className="fixed inset-x-0 top-0 z-30 bg-ink-950/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-wrap items-center justify-between px-6 sm:px-10">
           <Logo />
           <Link

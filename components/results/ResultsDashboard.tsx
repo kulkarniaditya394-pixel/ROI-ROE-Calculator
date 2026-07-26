@@ -17,6 +17,7 @@ import { CashFlowChart } from './CashFlowChart';
 import { CashToClose } from './CashToClose';
 import { CalcBreakdown } from './CalcBreakdown';
 import { LeadForm } from './LeadForm';
+import { DownloadPdfButton } from './DownloadPdfButton';
 import { Assistant } from '@/components/assistant/Assistant';
 
 export function ResultsDashboard() {
@@ -33,15 +34,18 @@ export function ResultsDashboard() {
   return (
     <main id="dashboard" className="mx-auto w-full max-w-wrap px-6 pb-28 pt-28 sm:px-10">
       {/* ── Hero: verdict + executive summary ─────────────────────────── */}
-      <motion.header {...revealProps()} className="max-w-2xl">
-        <p className="font-mono text-caption uppercase tracking-widest text-azure-300">
-          Investment analysis · {location}
-        </p>
-        <h1 className="mt-3 text-display font-semibold text-ink-100">
-          {formatAed(input.propertyPrice)}
-          <span className="text-ink-500"> · </span>
-          <span className="text-ink-300">{input.purchaseType === 'cash' ? 'Cash purchase' : 'Mortgage purchase'}</span>
-        </h1>
+      <motion.header {...revealProps()} className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="font-mono text-caption uppercase tracking-widest text-azure-300">
+            Investment analysis · {location}
+          </p>
+          <h1 className="mt-3 text-display font-semibold text-ink-100">
+            {formatAed(input.propertyPrice)}
+            <span className="text-ink-500"> · </span>
+            <span className="text-ink-300">{input.purchaseType === 'cash' ? 'Cash purchase' : 'Mortgage purchase'}</span>
+          </h1>
+        </div>
+        <DownloadPdfButton variant="block" />
       </motion.header>
 
       <div className="mt-10 grid gap-5 lg:grid-cols-3">

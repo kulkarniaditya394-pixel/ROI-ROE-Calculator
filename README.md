@@ -113,6 +113,10 @@ components/             analyzer/ · results/ · landing/ · assistant/ · ui/
 - **URL-addressed results** — `/results?loc=…&price=…` makes every analysis shareable,
   refresh-safe, and bookmarkable with zero persistence. Decode runs full validation;
   tampered links render a recovery state, never garbage.
+- **One-click PDF report** — a branded, print-quality A4 report (score, executive summary,
+  returns, full financing table, and cash-to-close breakdown) generated client-side with
+  jsPDF, dynamically imported so it never touches the initial bundle. Text stays vector and
+  selectable. See `lib/pdf/report.ts`.
 - **AssistantEngine seam** — the V1 assistant is deterministic (never fabricates data,
   never gives advice). A Claude-API-backed V2 implements the same interface without UI changes.
 - **Purchase costs (DLD 4%, agency 2%)** are excluded in V1 and stated in the assumptions
